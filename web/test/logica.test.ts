@@ -24,6 +24,9 @@ test("bandas", () => {
 test("dimensión ausente redistribuye el peso", () => {
   assert.equal(calcular([r("tecnico",100), r("experiencia",50)]).afinidad, 75);
 });
+test("afinidad baja con indispensables faltantes: no recomendado", () => {
+  assert.equal(calcular([r("tecnico",0,true), r("experiencia",50)]).veredicto, "no_recomendado");
+});
 test("sin requisitos no inventa un puntaje", () => {
   assert.throws(() => calcular([]));
 });

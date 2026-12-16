@@ -59,10 +59,11 @@ export function calcular(reqs: Calificado[]): Resultado {
     .map((r) => r.texto);
 
   let veredicto: Veredicto;
-  if (faltanIndispensables.length) veredicto = "revisar";
+  // Menos de 70 es "no recomendado". La regla de descarte frena los puntajes que sí pasarían.
+  if (afinidad < 70) veredicto = "no_recomendado";
+  else if (faltanIndispensables.length) veredicto = "revisar";
   else if (afinidad >= 85) veredicto = "aplicar";
-  else if (afinidad >= 70) veredicto = "ajustar";
-  else veredicto = "no_recomendado";
+  else veredicto = "ajustar";
 
   return { afinidad, veredicto, faltanIndispensables, dimensiones };
 }
