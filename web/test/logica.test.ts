@@ -43,3 +43,12 @@ test("oculta contacto sin dañar fechas", () => {
   assert.ok(!s.includes("8888") && !s.includes("@"));
   assert.ok(s.includes("2007-2009"));
 });
+
+import { esEnlace, htmlATexto, ipPrivada } from "../lib/enlace.ts";
+test("detecta links, bloquea redes privadas y limpia el HTML", () => {
+  assert.ok(esEnlace(" https://www.elempleo.com/cr/ofertas-trabajo/x/1 "));
+  assert.ok(!esEnlace("Analista. Más info en https://x.com"));
+  for (const ip of ["127.0.0.1", "10.0.0.2", "169.254.169.254", "192.168.1.1", "::1"]) assert.ok(ipPrivada(ip), ip);
+  assert.ok(!ipPrivada("8.8.8.8"));
+  assert.equal(htmlATexto("<script>x()</script><h1>Gestor</h1><li>Excel &amp; Power BI</li>"), "Gestor\nExcel & Power BI");
+});

@@ -9,7 +9,7 @@ type Req = {
   verificacion: "verificada" | "no_verificada" | "brecha";
 };
 type Informe = {
-  puesto: string; empresa: string; modalidad: string;
+  puesto: string; empresa: string; modalidad: string; textoVacante: string;
   requisitos: Req[]; recomendaciones: string[]; resultado: Resultado;
 };
 
@@ -77,7 +77,7 @@ export default function Pagina() {
       const x = await pedir("/api/requisitos", { vacante, modo });
       setPaso(2);
       const y = await pedir("/api/evaluar", { modo, requisitos: x.requisitos });
-      setInforme({ puesto: x.puesto, empresa: x.empresa, modalidad: x.modalidad, ...y });
+      setInforme({ puesto: x.puesto, empresa: x.empresa, modalidad: x.modalidad, textoVacante: x.textoVacante, ...y });
       setPaso(3);
     } catch (e) { setError((e as Error).message); setPaso(0); }
   }
@@ -93,7 +93,7 @@ export default function Pagina() {
       "", "## Requisitos y evidencia",
       ...i.requisitos.map((r) => `- [${r.puntaje}] ${r.texto}${r.indispensable ? " (indispensable)" : ""}${r.verificacion === "verificada" ? ` | Evidencia: "${r.cita}"` : " | Sin evidencia verificada"}`),
       "", "## Ajustes sugeridos al CV", ...i.recomendaciones.map((r) => `- ${r}`),
-      "", "## Vacante original", vacante,
+      "", "## Vacante original", vacante, ...(i.textoVacante !== vacante ? ["", i.textoVacante] : []),
     ].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
@@ -164,9 +164,9 @@ export default function Pagina() {
 
       {listo && (
         <div className="card no-print">
-          <h2>Pega la vacante</h2>
+          <h2>Pega la vacante o su link</h2>
           <textarea value={vacante} disabled={ocupado} onChange={(e) => setVacante(e.target.value)}
-            placeholder="Puesto, requisitos indispensables, deseables…" />
+            placeholder="Pega el link de la oferta, o su texto: puesto, requisitos, deseables…" />
           <div className="fila">
             <span className="etq">Ejemplos:</span>
             {VACANTES_EJEMPLO.map((v) => (
