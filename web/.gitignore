@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+# Nunca subir archivos personales
+perfil-*.md
+*.pdf
+*.docx
+*.xlsx
+privado/
