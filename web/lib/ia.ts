@@ -3,7 +3,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { IDS } from "./scoring";
 
-const modelo = () => process.env.AI_MODEL || "anthropic/claude-sonnet-5.5";
+const modelo = () => process.env.AI_MODEL || "google/gemini-2.5-flash";
 
 const Requisito = z.object({
   texto: z.string().describe("El requisito, en una frase corta"),
