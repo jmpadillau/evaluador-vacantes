@@ -53,6 +53,8 @@ textarea:focus, input:focus { outline:2px solid var(--azul); outline-offset:0; b
 .decision button.elegida { background:var(--tinta); color:#fff; border-color:var(--tinta); }
 ol.recs { margin:0; padding-left:20px; } ol.recs li { margin-top:6px; }
 .solo-print { display:none; }
+pre.md { margin:12px 0 0; padding:14px; background:var(--fondo); border:1px solid var(--linea); border-radius:10px; font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:pre-wrap; max-height:420px; overflow:auto; }
+input[type=file]:disabled { opacity:.5; }
 @media (max-width:720px) {
   .pasos { grid-template-columns:1fr 1fr; }
   .dim { grid-template-columns:1fr 90px; } .dim .barra { grid-column:1/-1; order:3; }

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { VACANTES_EJEMPLO } from "@/lib/demo";
+import { PERFIL_DEMO, VACANTES_EJEMPLO } from "@/lib/demo";
 import type { Resultado, Veredicto } from "@/lib/scoring";
 
 type Modo = "demo" | "personal";
@@ -42,6 +42,7 @@ export default function Pagina() {
   const [decision, setDecision] = useState("");
   const [nota, setNota] = useState("");
   const caja = useRef<HTMLTextAreaElement>(null);
+  const [verPerfil, setVerPerfil] = useState(false);
 
   const cargarSesion = useCallback(async () => {
     const s = await fetch("/api/sesion").then((r) => r.json());
@@ -82,6 +83,17 @@ export default function Pagina() {
       setInforme({ puesto: x.puesto, empresa: x.empresa, modalidad: x.modalidad, textoVacante: x.textoVacante, ...y });
       setPaso(3);
     } catch (e) { setError((e as Error).message); setPaso(0); }
+  }
+
+  function guardarPdf() {
+    if (!informe) return;
+    setPaso(5);
+    // El navegador propone el título de la página como nombre del PDF.
+    const empresa = /^no indicad/i.test(informe.empresa.trim()) || !informe.empresa.trim() ? informe.puesto : informe.empresa;
+    const antes = document.title;
+    document.title = `Afinia · Evaluador de vacantes_${empresa.replace(/[\\/:*?"<>|]+/g, " ").trim()}`;
+    window.addEventListener("afterprint", () => { document.title = antes; }, { once: true });
+    window.print();
   }
 
   function descargarParaSkill() {
@@ -164,6 +176,20 @@ export default function Pagina() {
         </div>
       )}
 
+      {listo && modo === "demo" && (
+        <div className="card no-print">
+          <h2>Perfil</h2>
+          <p className="aviso" style={{ marginTop: 0 }}>Afinia evalúa contra el perfil de un archivo .md. Cambia ese archivo y la app sirve para otra persona. En la Demo la carga está desactivada y se usa el perfil ficticio de Valeria Rojas.</p>
+          <div className="fila">
+            <input type="file" disabled aria-label="Cargar perfil (desactivado en la Demo)" />
+            <button onClick={() => setVerPerfil(!verPerfil)} aria-expanded={verPerfil}>
+              {verPerfil ? "Ocultar perfil" : "Ver perfil de Valeria Rojas (.md)"}
+            </button>
+          </div>
+          {verPerfil && <pre className="md">{PERFIL_DEMO}</pre>}
+        </div>
+      )}
+
       {listo && (
         <div className="card no-print">
           <h2>Pega la vacante o su link</h2>
@@ -240,10 +266,11 @@ export default function Pagina() {
             </div>
             <textarea className="nota" placeholder="Nota opcional: por qué decides esto" value={nota} onChange={(e) => setNota(e.target.value)} />
             <div className="fila">
-              <button className="principal" disabled={!decision} onClick={() => { setPaso(5); window.print(); }}>Guardar informe en PDF</button>
-              <button disabled={!decision} onClick={descargarParaSkill}>Descargar para la skill de CV y carta</button>
+              <button className="principal" disabled={!decision} onClick={guardarPdf}>Guardar informe en PDF</button>
+              <button disabled={!decision || decision === "Descartar"} onClick={descargarParaSkill}>Descargar para la skill de CV y carta</button>
             </div>
             {!decision && <p className="aviso">La entrega se habilita cuando tomas la decisión.</p>}
+            {decision === "Descartar" && <p className="aviso">Descartaste esta vacante, así que no hay CV ni carta que preparar. Puedes guardar el informe en PDF.</p>}
           </div>
           {decision && (
             <div className="card solo-print"><h2>Decisión: {decision}</h2>{nota && <p>{nota}</p>}</div>

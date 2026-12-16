@@ -14,7 +14,7 @@ const Requisito = z.object({
 export const Extraccion = z.object({
   esVacante: z.boolean(),
   puesto: z.string(),
-  empresa: z.string().describe("'No indicada' si no aparece"),
+  empresa: z.string().describe("Nombre corto de la empresa oferente. Si publica una firma reclutadora para un cliente sin nombre, el nombre de la firma. 'No indicada' si no aparece"),
   modalidad: z.string().describe("'No indicada' si no aparece"),
   requisitos: z.array(Requisito),
 });
