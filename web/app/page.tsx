@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { VACANTES_EJEMPLO } from "@/lib/demo";
 import type { Resultado, Veredicto } from "@/lib/scoring";
 
@@ -41,6 +41,7 @@ export default function Pagina() {
   const [informe, setInforme] = useState<Informe | null>(null);
   const [decision, setDecision] = useState("");
   const [nota, setNota] = useState("");
+  const caja = useRef<HTMLTextAreaElement>(null);
 
   const cargarSesion = useCallback(async () => {
     const s = await fetch("/api/sesion").then((r) => r.json());
@@ -54,6 +55,7 @@ export default function Pagina() {
   useEffect(() => { cargarSesion(); }, [cargarSesion]);
 
   const reiniciar = () => { setInforme(null); setDecision(""); setNota(""); setError(""); setPaso(0); };
+  const limpiar = () => { setVacante(""); reiniciar(); caja.current?.focus(); };
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault(); setError("");
@@ -165,7 +167,7 @@ export default function Pagina() {
       {listo && (
         <div className="card no-print">
           <h2>Pega la vacante o su link</h2>
-          <textarea value={vacante} disabled={ocupado} onChange={(e) => setVacante(e.target.value)}
+          <textarea ref={caja} value={vacante} disabled={ocupado} onChange={(e) => setVacante(e.target.value)}
             placeholder="Pega el link de la oferta, o su texto: puesto, requisitos, deseables…" />
           <div className="fila">
             <span className="etq">Ejemplos:</span>
@@ -177,6 +179,7 @@ export default function Pagina() {
             <button className="principal" disabled={ocupado || !vacante.trim()} onClick={analizar}>
               {paso === 1 ? "Leyendo la vacante…" : paso === 2 ? "Comparando con el perfil…" : "Evaluar afinidad"}
             </button>
+            <button disabled={ocupado || (!vacante && !informe && !error)} onClick={limpiar}>Limpiar</button>
             {modo === "demo" && <span className="etq">Perfil ficticio: Valeria Rojas Demo</span>}
           </div>
           {error && <div className="error">{error}</div>}

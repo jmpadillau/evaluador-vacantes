@@ -44,11 +44,18 @@ test("oculta contacto sin dañar fechas", () => {
   assert.ok(s.includes("2007-2009"));
 });
 
-import { esEnlace, htmlATexto, ipPrivada } from "../lib/enlace.ts";
+import { esEnlace, esLinkedIn, htmlATexto, ipPrivada, recortarLinkedIn } from "../lib/enlace.ts";
 test("detecta links, bloquea redes privadas y limpia el HTML", () => {
   assert.ok(esEnlace(" https://www.elempleo.com/cr/ofertas-trabajo/x/1 "));
   assert.ok(!esEnlace("Analista. Más info en https://x.com"));
   for (const ip of ["127.0.0.1", "10.0.0.2", "169.254.169.254", "192.168.1.1", "::1"]) assert.ok(ipPrivada(ip), ip);
   assert.ok(!ipPrivada("8.8.8.8"));
   assert.equal(htmlATexto("<script>x()</script><h1>Gestor</h1><li>Excel &amp; Power BI</li>"), "Gestor\nExcel & Power BI");
+});
+test("LinkedIn: no se abre el link y del texto pegado queda la sección del empleo", () => {
+  assert.ok(esLinkedIn("www.linkedin.com") && esLinkedIn("lnkd.in") && !esLinkedIn("notlinkedin.com"));
+  const t = recortarLinkedIn("Consultor DO\nAcerca del empleo\nExcel avanzado\nAcerca de la empresa\nSomos líderes");
+  assert.match(t, /Consultor DO[\s\S]*Excel avanzado/);
+  assert.doesNotMatch(t, /Somos líderes/);
+  assert.equal(recortarLinkedIn("Analista con Power BI"), "Analista con Power BI");
 });

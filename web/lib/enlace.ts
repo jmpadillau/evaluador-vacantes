@@ -5,6 +5,21 @@ import { isIP } from "node:net";
 export class ErrorEnlace extends Error {}
 const AYUDA = "Abre la oferta, copia la descripción y los requisitos, y pega ese texto aquí.";
 
+const LINKEDIN = "LinkedIn no permite que las apps lean sus ofertas. Ábrela, dale a “… más”, selecciona todo (Ctrl+A), copia (Ctrl+C) y pégalo aquí: yo saco la sección “Acerca del empleo”.";
+
+export function esLinkedIn(host: string) {
+  return /(^|\.)(linkedin\.com|lnkd\.in)$/i.test(host);
+}
+
+// Si se pegó la página entera de LinkedIn, deja el encabezado cercano y la sección del empleo.
+export function recortarLinkedIn(t: string) {
+  const inicio = t.search(/Acerca del empleo|About the job/i);
+  if (inicio < 0) return t;
+  const resto = t.slice(inicio);
+  const fin = resto.search(/Acerca de la empresa|About the company|Crear alerta de empleo|Set alert for similar jobs|Más empleos|More jobs/i);
+  return t.slice(Math.max(0, inicio - 500), inicio) + (fin < 0 ? resto : resto.slice(0, fin));
+}
+
 export function esEnlace(t: string) {
   return /^https?:\/\/\S+$/i.test(t.trim());
 }
@@ -36,6 +51,7 @@ export async function leerEnlace(enlace: string) {
   for (let salto = 0; salto < 5; salto++) {
     if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port) throw new ErrorEnlace(`Ese link no es válido. ${AYUDA}`);
     const host = url.hostname.replace(/^\[|\]$/g, "");
+    if (esLinkedIn(host)) throw new ErrorEnlace(LINKEDIN);
     const ips = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => []);
     if (!ips.length || ips.some((x) => ipPrivada(x.address))) throw new ErrorEnlace(`No pude abrir ese link. ${AYUDA}`);
     const r = await fetch(url, {
