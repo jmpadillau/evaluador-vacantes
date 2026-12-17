@@ -125,7 +125,7 @@ export default function Pagina() {
     <main>
       <header>
         <div className="marca">
-          <img src="/logo.png" alt="" width={52} height={52} />
+          <img src="/logo.png?v=2" alt="" width={52} height={52} />
           <div>
             <h1>Afinia</h1>
             <p>La IA lee, el código calcula y tú decides.</p>
