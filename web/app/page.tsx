@@ -124,9 +124,12 @@ export default function Pagina() {
   return (
     <main>
       <header>
-        <div>
-          <h1>⚡ Afinia</h1>
-          <p>La IA lee, el código calcula y tú decides.</p>
+        <div className="marca">
+          <img src="/logo.png" alt="" width={52} height={52} />
+          <div>
+            <h1>Afinia</h1>
+            <p>La IA lee, el código calcula y tú decides.</p>
+          </div>
         </div>
         <div className="modos no-print">
           {(["demo", "personal"] as Modo[]).map((m) => (
