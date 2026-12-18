@@ -42,6 +42,7 @@ export default function Pagina() {
   const [decision, setDecision] = useState("");
   const [nota, setNota] = useState("");
   const caja = useRef<HTMLTextAreaElement>(null);
+  const resultado = useRef<HTMLDivElement>(null);
   const [verPerfil, setVerPerfil] = useState(false);
 
   const cargarSesion = useCallback(async () => {
@@ -56,7 +57,15 @@ export default function Pagina() {
   useEffect(() => { cargarSesion(); }, [cargarSesion]);
 
   const reiniciar = () => { setInforme(null); setDecision(""); setNota(""); setError(""); setPaso(0); };
-  const limpiar = () => { setVacante(""); reiniciar(); caja.current?.focus(); };
+  const limpiar = () => {
+    setVacante(""); reiniciar();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    caja.current?.focus({ preventScroll: true });
+  };
+  // Al terminar la evaluación, baja solo hasta el resultado.
+  useEffect(() => {
+    if (informe) resultado.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [informe]);
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault(); setError("");
@@ -217,7 +226,7 @@ export default function Pagina() {
 
       {informe && (
         <>
-          <div className="card">
+          <div className="card" ref={resultado} style={{ scrollMarginTop: 12 }}>
             <h2>{informe.puesto}</h2>
             <p className="aviso" style={{ margin: "-6px 0 14px" }}>{informe.empresa} · {informe.modalidad}</p>
             <div className={`veredicto v-${informe.resultado.veredicto}`}>
@@ -271,9 +280,10 @@ export default function Pagina() {
             <div className="fila">
               <button className="principal" disabled={!decision} onClick={guardarPdf}>Guardar informe en PDF</button>
               <button disabled={!decision || decision === "Descartar"} onClick={descargarParaSkill}>Descargar para la skill de CV y carta</button>
+              <button disabled={decision !== "Descartar"} onClick={limpiar}>Nueva evaluación</button>
             </div>
             {!decision && <p className="aviso">La entrega se habilita cuando tomas la decisión.</p>}
-            {decision === "Descartar" && <p className="aviso">Descartaste esta vacante, así que no hay CV ni carta que preparar. Puedes guardar el informe en PDF.</p>}
+            {decision === "Descartar" && <p className="aviso">Descartaste esta vacante, así que no hay CV ni carta que preparar. Puedes guardar el informe en PDF y, cuando quieras, pulsar Nueva evaluación para empezar de nuevo.</p>}
           </div>
           {decision && (
             <div className="card solo-print"><h2>Decisión: {decision}</h2>{nota && <p>{nota}</p>}</div>
